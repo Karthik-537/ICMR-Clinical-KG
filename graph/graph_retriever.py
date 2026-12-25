@@ -181,7 +181,7 @@ class GraphRetriever:
 
         try:
             # Get the generated Cypher without executing
-            from langchain.chains.graph_qa.prompts import CYPHER_GENERATION_PROMPT
+            from langchain_neo4j.chains.graph_qa.prompts import CYPHER_GENERATION_PROMPT
 
             prompt = CYPHER_GENERATION_PROMPT.format(
                 schema=self.neo4j_graph.get_schema,
