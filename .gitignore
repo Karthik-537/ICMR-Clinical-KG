@@ -38,10 +38,10 @@ env/
 .env
 
 # Data files (keep structure, ignore content)
-data/extracted/*.json
-data/processed/*.json
+data/extracted/*
 !data/extracted/.gitkeep
-!data/processed/.gitkeep
+data/source/*
+!data/source/.gitkeep
 
 # Logs
 logs/
@@ -55,7 +55,6 @@ Thumbs.db
 .pytest_cache/
 .coverage
 htmlcov/
-test.py
 
 # Jupyter Notebooks
 .ipynb_checkpoints/
@@ -64,3 +63,14 @@ test.py
 # Temporary files
 *.tmp
 *.bak
+
+# Old extraction files (from previous implementation)
+document.json
+document.md
+document1.md
+document.txt
+items.json
+texts.json
+tables.json
+llama.py
+text.py
