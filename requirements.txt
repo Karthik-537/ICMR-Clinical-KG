@@ -9,7 +9,7 @@ pdfplumber>=0.11,<1.0
 rapidocr-onnxruntime>=1.4
 
 # Medical NLP
-spacy>=3.8,<3.9
+spacy>=3.7.4,<3.8.0
 scispacy>=0.6,<0.7
 
 # LLM Extraction
@@ -33,3 +33,6 @@ tqdm>=4.66
 
 # Testing
 pytest>=8.3
+
+numpy==1.26.4
+pandas==2.2.3
