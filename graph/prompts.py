@@ -348,6 +348,8 @@ properties for relationship-specific clinical context.
 - Always group alternative matching conditions using parentheses
   to preserve correct AND/OR precedence.
 - Use valid Neo4j syntax for alternative relationship types.
+- Use toLower() for case-insensitive matching of entity IDs,
+  descriptions and aliases.
 
 ### 3. Clinical Retrieval
 

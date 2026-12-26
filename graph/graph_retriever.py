@@ -118,6 +118,14 @@ class GraphRetriever:
         if self.qa_chain is None:
             self.initialize_qa_chain()
 
+        from pathlib import Path
+        schema_path = Path("neo4j_schema.txt")
+        schema_path.parent.mkdir(parents=True, exist_ok=True)
+        schema_path.write_text(
+            self.neo4j_graph.get_schema,
+            encoding="utf-8"
+        )
+
         logger.info(f"Processing query: {question[:100]}...")
 
         try:

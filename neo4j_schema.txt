@@ -1,0 +1,61 @@
+Node properties:
+Document {id: STRING, text: STRING, source: STRING, page: INTEGER}
+Medication {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
+Symptom {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
+ClinicalFinding {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
+RiskFactor {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
+Disease and ClinicalCondition {id: STRING, description: STRING, evidence: STRING, icd_code: STRING, aliases: LIST}
+ClinicalSign {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
+PrecipitatingFactor {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
+AFClassification {id: STRING, description: STRING, evidence: STRING, aliases: LIST, duration: STRING}
+ClinicalParameter {id: STRING, description: STRING, evidence: STRING, aliases: LIST, unit: STRING, parameter: STRING, value: INTEGER, operator: STRING, thresholds: STRING}
+ClinicalScore {id: STRING, description: STRING, evidence: STRING, aliases: LIST, maximum_score: INTEGER}
+ScoreComponent {id: STRING, description: STRING, evidence: STRING, aliases: LIST, points: INTEGER}
+MedicationClass {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
+HealthcareLevel {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
+Investigation {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
+TreatmentProcedure {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
+Relationship properties:
+HAS_SYMPTOM {evidence: STRING}
+HAS_RISK_FACTOR {evidence: STRING}
+HAS_SIGN {evidence: STRING}
+PRECIPITATED_BY {evidence: STRING}
+IS_A {evidence: STRING}
+HAS_COMPONENT {evidence: STRING}
+TREATED_WITH {evidence: STRING, condition: STRING, strategy: STRING}
+USED_FOR {evidence: STRING, condition: STRING}
+MANAGED_AT {evidence: STRING}
+INVESTIGATED_BY {evidence: STRING}
+RELATED_TO {evidence: STRING}
+The relationships:
+(:Document)-[:MENTIONS]->(:Disease and ClinicalCondition)
+(:Document)-[:MENTIONS]->(:Symptom)
+(:Document)-[:MENTIONS]->(:ClinicalSign)
+(:Document)-[:MENTIONS]->(:RiskFactor)
+(:Document)-[:MENTIONS]->(:PrecipitatingFactor)
+(:Document)-[:MENTIONS]->(:AFClassification)
+(:Document)-[:MENTIONS]->(:ClinicalParameter)
+(:Document)-[:MENTIONS]->(:ClinicalFinding)
+(:Document)-[:MENTIONS]->(:ClinicalScore)
+(:Document)-[:MENTIONS]->(:ScoreComponent)
+(:Document)-[:MENTIONS]->(:MedicationClass)
+(:Document)-[:MENTIONS]->(:Medication)
+(:Document)-[:MENTIONS]->(:HealthcareLevel)
+(:Document)-[:MENTIONS]->(:Investigation)
+(:Document)-[:MENTIONS]->(:TreatmentProcedure)
+(:Medication)-[:IS_A]->(:MedicationClass)
+(:Medication)-[:TREATED_WITH]->(:Disease and ClinicalCondition)
+(:Medication)-[:TREATED_WITH]->(:RiskFactor)
+(:Medication)-[:USED_FOR]->(:TreatmentProcedure)
+(:Disease and ClinicalCondition)-[:HAS_SYMPTOM]->(:Symptom)
+(:Disease and ClinicalCondition)-[:HAS_RISK_FACTOR]->(:RiskFactor)
+(:Disease and ClinicalCondition)-[:HAS_SIGN]->(:ClinicalSign)
+(:Disease and ClinicalCondition)-[:PRECIPITATED_BY]->(:PrecipitatingFactor)
+(:AFClassification)-[:IS_A]->(:Disease and ClinicalCondition)
+(:ClinicalScore)-[:HAS_COMPONENT]->(:ScoreComponent)
+(:MedicationClass)-[:IS_A]->(:MedicationClass)
+(:MedicationClass)-[:TREATED_WITH]->(:Disease and ClinicalCondition)
+(:MedicationClass)-[:RELATED_TO]->(:Medication)
+(:HealthcareLevel)-[:MANAGED_AT]->(:Disease and ClinicalCondition)
+(:Investigation)-[:INVESTIGATED_BY]->(:Disease and ClinicalCondition)
+(:TreatmentProcedure)-[:TREATED_WITH]->(:Disease and ClinicalCondition)
