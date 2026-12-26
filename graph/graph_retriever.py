@@ -5,6 +5,7 @@ from typing import Optional, Dict, Any
 
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_neo4j import GraphCypherQAChain, Neo4jGraph
+from .prompts import cypher_prompt, CYPHER_EXAMPLES
 
 from config.settings import settings
 
@@ -77,9 +78,11 @@ class GraphRetriever:
         """
         logger.info("Initializing GraphCypherQAChain")
 
+        self.neo4j_graph.refresh_schema()
         self.qa_chain = GraphCypherQAChain.from_llm(
             llm=self.llm,
             graph=self.neo4j_graph,
+            cypher_prompt=cypher_prompt,
             verbose=True,
             allow_dangerous_requests=True,
             return_intermediate_steps=True,

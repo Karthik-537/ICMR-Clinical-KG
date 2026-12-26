@@ -6,6 +6,14 @@ from typing import List, Optional
 from langchain_core.documents import Document
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_experimental.graph_transformers import LLMGraphTransformer
+from .models import ExtractionResult
+from langchain_core.prompts import ChatPromptTemplate
+from .prompts import system_prompt
+from langchain_neo4j.graphs.graph_document import (
+    Node,
+    Relationship,
+    GraphDocument
+)
 
 from config.settings import settings
 
@@ -48,6 +56,14 @@ class GraphExtractor:
             api_key=self.api_key
         )
         logger.info(f"Initialized Gemini model: {self.model}")
+        prompt = ChatPromptTemplate.from_messages([
+            ("system", system_prompt),
+            ("human", "{document}")
+        ])
+
+        structured_llm = self.llm.with_structured_output(ExtractionResult)
+
+        self.extraction_chain = prompt | structured_llm
 
         # Initialize graph transformer
         self.transformer = LLMGraphTransformer(llm=self.llm)
@@ -56,7 +72,7 @@ class GraphExtractor:
     def extract_graph_documents(
         self,
         documents: List[Document]
-    ) -> List:
+    ) -> List[GraphDocument]:
         """
         Extract graph documents from LangChain documents.
 
@@ -85,7 +101,7 @@ class GraphExtractor:
         logger.info(f"Extracting graph from {len(documents)} documents")
 
         try:
-            graph_documents = self.transformer.convert_to_graph_documents(documents)
+            graph_documents = self.convert_to_graph_documents(documents=documents)
             logger.info(f"Extracted {len(graph_documents)} graph documents")
 
             # Log statistics
@@ -140,7 +156,7 @@ class GraphExtractor:
     def extract_with_page_context(
         self,
         documents: List[Document]
-    ) -> List:
+    ) -> List[GraphDocument]:
         """
         Extract graph documents while preserving page-level context.
 
@@ -209,3 +225,69 @@ class GraphExtractor:
                 stats["relationship_types"][rel_type] = stats["relationship_types"].get(rel_type, 0) + 1
 
         return stats
+
+    def convert_to_graph_documents(self, documents: List[Document]) -> List[GraphDocument]:
+        """
+        Convert LangChain Documents to GraphDocuments using LLMGraphTransformer.
+
+        Args:
+            documents: List of LangChain Documents
+
+        Returns:
+            List of GraphDocument objects
+        """
+        graph_documents = []
+        for document in documents:
+            document_text = document.page_content
+            result = self.extraction_chain.invoke({
+                "document": document_text
+            })
+
+            nodes = [
+                Node(
+                    id=entity.id,
+                    type=entity.type,
+                    properties={
+                        "description": entity.description or "",
+                        "aliases": entity.aliases,
+                        **entity.properties,
+                        "evidence": entity.evidence or "",
+                        "source_page": entity.source_page
+                    }
+                )
+                for entity in result.entities
+            ]
+
+            node_lookup = {node.id: node for node in nodes}
+
+            rels = [
+                Relationship(
+                    source=node_lookup[rel.source],
+                    target=node_lookup[rel.target],
+                    type=rel.type,
+                    properties={
+                        **rel.properties,
+                        "evidence": rel.evidence,
+                        "source_page": rel.source_page
+                    }
+                )
+                for rel in result.relationships
+                if rel.source in node_lookup and rel.target in node_lookup
+            ]
+
+            graph_document = GraphDocument(
+                nodes=nodes,
+                relationships=rels,
+                source=Document(
+                    page_content=document_text,
+                    metadata={
+                        "source": document.metadata.get("source", ""),
+                        "page": document.metadata.get("page_number", "")
+                    }
+                )
+            )
+
+            graph_documents.append(graph_document)
+
+        logger.info(f"Graph Documents: {graph_documents}")
+        return graph_documents

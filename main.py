@@ -112,19 +112,19 @@ def construct_knowledge_graph(
                 f"{extraction_stats['total_relationships']} relationships")
 
     # Step 4: Validate Graph
-    logger.info("Validating graph documents")
-    validator = GraphValidator()
-    validation_result = validator.validate_graph_documents(graph_documents)
-    stats["validation"] = {
-        "valid_nodes": validation_result["valid_nodes"],
-        "invalid_nodes": validation_result["invalid_nodes"],
-        "valid_relationships": validation_result["valid_relationships"],
-        "invalid_relationships": validation_result["invalid_relationships"]
-    }
+    # logger.info("Validating graph documents")
+    # validator = GraphValidator()
+    # validation_result = validator.validate_graph_documents(graph_documents)
+    # stats["validation"] = {
+    #     "valid_nodes": validation_result["valid_nodes"],
+    #     "invalid_nodes": validation_result["invalid_nodes"],
+    #     "valid_relationships": validation_result["valid_relationships"],
+    #     "invalid_relationships": validation_result["invalid_relationships"]
+    # }
 
     # Clean invalid entries
-    graph_documents = validator.clean_graph_documents(graph_documents)
-    logger.info("Cleaned invalid nodes and relationships")
+    # graph_documents = validator.clean_graph_documents(graph_documents)
+    # logger.info("Cleaned invalid nodes and relationships")
 
     # Step 5: Store in Neo4j
     logger.info("Storing graph in Neo4j")
