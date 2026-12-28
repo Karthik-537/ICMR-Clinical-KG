@@ -252,7 +252,9 @@ class GraphExtractor:
                         "aliases": entity.aliases,
                         **entity.properties,
                         "evidence": entity.evidence or "",
-                        "source_page": entity.source_page
+                        "source": document.metadata.get("source", ""),
+                        "source_path": document.metadata.get("source_path", ""),
+                        "source_page": document.metadata.get("page_number", "")
                     }
                 )
                 for entity in result.entities

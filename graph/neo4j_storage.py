@@ -188,6 +188,15 @@ class Neo4jStorage:
             f"Stored: {aggregated_stats['stored']}, Failed: {aggregated_stats['failed']}"
         )
 
+        self.graph.refresh_schema()
+        from pathlib import Path
+        schema_path = Path("neo4j_schema.txt")
+        schema_path.parent.mkdir(parents=True, exist_ok=True)
+        schema_path.write_text(
+            self.graph.get_schema,
+            encoding="utf-8"
+        )
+
         return aggregated_stats
 
     def clear_graph(self) -> bool:

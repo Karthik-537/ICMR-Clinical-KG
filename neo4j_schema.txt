@@ -1,61 +1,59 @@
 Node properties:
 Document {id: STRING, text: STRING, source: STRING, page: INTEGER}
-Medication {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
-Symptom {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
-ClinicalFinding {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
-RiskFactor {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
-Disease and ClinicalCondition {id: STRING, description: STRING, evidence: STRING, icd_code: STRING, aliases: LIST}
-ClinicalSign {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
-PrecipitatingFactor {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
-AFClassification {id: STRING, description: STRING, evidence: STRING, aliases: LIST, duration: STRING}
-ClinicalParameter {id: STRING, description: STRING, evidence: STRING, aliases: LIST, unit: STRING, parameter: STRING, value: INTEGER, operator: STRING, thresholds: STRING}
-ClinicalScore {id: STRING, description: STRING, evidence: STRING, aliases: LIST, maximum_score: INTEGER}
-ScoreComponent {id: STRING, description: STRING, evidence: STRING, aliases: LIST, points: INTEGER}
-MedicationClass {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
-HealthcareLevel {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
-Investigation {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
-TreatmentProcedure {id: STRING, description: STRING, evidence: STRING, aliases: LIST}
+Medication {id: STRING, source: STRING, source_path: STRING, description: STRING, evidence: STRING, aliases: LIST, source_page: INTEGER}
+Symptom {id: STRING, source: STRING, source_path: STRING, description: STRING, evidence: STRING, aliases: LIST, source_page: INTEGER}
+RiskFactor {id: STRING, source: STRING, source_path: STRING, description: STRING, evidence: STRING, aliases: LIST, source_page: INTEGER}
+Disease and ClinicalCondition {id: STRING, source: STRING, source_path: STRING, description: STRING, evidence: STRING, aliases: LIST, source_page: INTEGER, icd_11: STRING}
+ClinicalSign {id: STRING, source: STRING, source_path: STRING, description: STRING, evidence: STRING, aliases: LIST, source_page: INTEGER}
+PrecipitatingFactor {id: STRING, source: STRING, source_path: STRING, description: STRING, evidence: STRING, aliases: LIST, source_page: INTEGER}
+AFClassification {id: STRING, source: STRING, source_path: STRING, description: STRING, evidence: STRING, aliases: LIST, duration: STRING, source_page: INTEGER}
+ClinicalScore {id: STRING, source: STRING, source_path: STRING, description: STRING, evidence: STRING, aliases: LIST, maximum_score: INTEGER, source_page: INTEGER}
+ScoreComponent {id: STRING, source: STRING, source_path: STRING, description: STRING, evidence: STRING, aliases: LIST, points: INTEGER, source_page: INTEGER, threshold: STRING}
+MedicationClass {id: STRING, source: STRING, source_path: STRING, description: STRING, evidence: STRING, aliases: LIST, source_page: INTEGER}
+HealthcareLevel {id: STRING, source: STRING, source_path: STRING, description: STRING, evidence: STRING, aliases: LIST, source_page: INTEGER}
+Investigation {id: STRING, source: STRING, source_path: STRING, description: STRING, evidence: STRING, aliases: LIST, source_page: INTEGER}
+TreatmentProcedure {id: STRING, source: STRING, source_path: STRING, description: STRING, evidence: STRING, aliases: LIST, source_page: INTEGER}
+ClinicalConcept {id: STRING, source: STRING, source_path: STRING, description: STRING, evidence: STRING, aliases: LIST, source_page: INTEGER}
 Relationship properties:
 HAS_SYMPTOM {evidence: STRING}
 HAS_RISK_FACTOR {evidence: STRING}
 HAS_SIGN {evidence: STRING}
 PRECIPITATED_BY {evidence: STRING}
-IS_A {evidence: STRING}
 HAS_COMPONENT {evidence: STRING}
-TREATED_WITH {evidence: STRING, condition: STRING, strategy: STRING}
-USED_FOR {evidence: STRING, condition: STRING}
-MANAGED_AT {evidence: STRING}
+TREATED_WITH {evidence: STRING, condition: STRING, context: STRING}
+USED_FOR {evidence: STRING, target_inr: STRING, condition: STRING}
 INVESTIGATED_BY {evidence: STRING}
-RELATED_TO {evidence: STRING}
+HAS_CLASSIFICATION {evidence: STRING}
+MANAGED_WITH {evidence: STRING, condition: STRING}
+BELONGS_TO {evidence: STRING}
 The relationships:
-(:Document)-[:MENTIONS]->(:Disease and ClinicalCondition)
 (:Document)-[:MENTIONS]->(:Symptom)
 (:Document)-[:MENTIONS]->(:ClinicalSign)
 (:Document)-[:MENTIONS]->(:RiskFactor)
 (:Document)-[:MENTIONS]->(:PrecipitatingFactor)
 (:Document)-[:MENTIONS]->(:AFClassification)
-(:Document)-[:MENTIONS]->(:ClinicalParameter)
-(:Document)-[:MENTIONS]->(:ClinicalFinding)
 (:Document)-[:MENTIONS]->(:ClinicalScore)
 (:Document)-[:MENTIONS]->(:ScoreComponent)
-(:Document)-[:MENTIONS]->(:MedicationClass)
 (:Document)-[:MENTIONS]->(:Medication)
+(:Document)-[:MENTIONS]->(:MedicationClass)
 (:Document)-[:MENTIONS]->(:HealthcareLevel)
 (:Document)-[:MENTIONS]->(:Investigation)
 (:Document)-[:MENTIONS]->(:TreatmentProcedure)
-(:Medication)-[:IS_A]->(:MedicationClass)
+(:Document)-[:MENTIONS]->(:Disease and ClinicalCondition)
+(:Document)-[:MENTIONS]->(:ClinicalConcept)
+(:Medication)-[:USED_FOR]->(:Investigation)
+(:Medication)-[:USED_FOR]->(:MedicationClass)
 (:Medication)-[:TREATED_WITH]->(:Disease and ClinicalCondition)
 (:Medication)-[:TREATED_WITH]->(:RiskFactor)
-(:Medication)-[:USED_FOR]->(:TreatmentProcedure)
+(:Medication)-[:TREATED_WITH]->(:ClinicalConcept)
+(:Medication)-[:BELONGS_TO]->(:MedicationClass)
+(:Disease and ClinicalCondition)-[:INVESTIGATED_BY]->(:Investigation)
+(:Disease and ClinicalCondition)-[:HAS_CLASSIFICATION]->(:AFClassification)
 (:Disease and ClinicalCondition)-[:HAS_SYMPTOM]->(:Symptom)
 (:Disease and ClinicalCondition)-[:HAS_RISK_FACTOR]->(:RiskFactor)
 (:Disease and ClinicalCondition)-[:HAS_SIGN]->(:ClinicalSign)
 (:Disease and ClinicalCondition)-[:PRECIPITATED_BY]->(:PrecipitatingFactor)
-(:AFClassification)-[:IS_A]->(:Disease and ClinicalCondition)
 (:ClinicalScore)-[:HAS_COMPONENT]->(:ScoreComponent)
-(:MedicationClass)-[:IS_A]->(:MedicationClass)
-(:MedicationClass)-[:TREATED_WITH]->(:Disease and ClinicalCondition)
-(:MedicationClass)-[:RELATED_TO]->(:Medication)
-(:HealthcareLevel)-[:MANAGED_AT]->(:Disease and ClinicalCondition)
-(:Investigation)-[:INVESTIGATED_BY]->(:Disease and ClinicalCondition)
-(:TreatmentProcedure)-[:TREATED_WITH]->(:Disease and ClinicalCondition)
+(:MedicationClass)-[:BELONGS_TO]->(:Medication)
+(:HealthcareLevel)-[:MANAGED_WITH]->(:Medication)
+(:HealthcareLevel)-[:MANAGED_WITH]->(:TreatmentProcedure)

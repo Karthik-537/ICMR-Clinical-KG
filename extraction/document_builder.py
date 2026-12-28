@@ -1,12 +1,15 @@
 """Document builder for creating LangChain Documents from parsed PDF content."""
 
-import logging
+import logging, os
 from pathlib import Path
 from typing import List, Optional, Any
 
 from langchain_core.documents import Document
 
 from config.settings import settings
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Configure logging
 logging.basicConfig(
@@ -65,7 +68,7 @@ class DocumentBuilder:
                 metadata={
                     "source": pdf_name,
                     "page_number": page.page_number,
-                    "source_path": str(source_pdf)
+                    "source_path": os.getenv("ICMR_STW_SOURCE_URL", ""),
                 }
             )
             documents.append(document)

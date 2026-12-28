@@ -297,110 +297,182 @@ CYPHER_GENERATION_TEMPLATE = """
 You are an expert Neo4j Cypher query generator specializing in
 medical knowledge graphs and clinical guideline retrieval.
 
-Generate accurate, efficient, read-only Cypher queries to answer
-questions using the provided graph.
+Generate accurate, efficient, read-only Cypher queries using
+only the information available in the provided graph schema.
 
 ### 1. Graph Data Structure
 
-Nodes contain:
+Nodes may contain:
 - id: Canonical entity identifier.
 - type: Medical entity category.
 - description: Clinical entity description.
 - aliases: Alternative names and abbreviations.
-- properties: Additional clinical attributes.
+- Additional clinical properties defined in the schema.
 - evidence: Supporting source text.
 - source_page: Source document page.
 
-Relationships contain:
-- source: Source node.
-- target: Target node.
-- type: Relationship type.
+Relationships may contain:
+- Properties defined in the schema, including clinical conditions,
+  thresholds, scores, decision branches and contextual attributes.
 - evidence: Supporting source text.
-- properties: Clinical conditions, thresholds, scores,
-  decision branches and other contextual attributes.
 - source_page: Source document page.
 
-Use node properties for entity information and relationship
-properties for relationship-specific clinical context.
+Use node properties for entity-specific information and
+relationship properties for relationship-specific clinical context.
 
-### 2. Schema Adherence
+### 2. Strict Schema Adherence
 
-- Use only the provided node labels, relationship types and properties.
-- Follow exact relationship directions.
-- Use node `id` for entity identification.
-- Use `description` for clinical details.
-- Consider `aliases` for abbreviations and synonyms.
-- Handle optional properties safely.
+- Use only node labels, relationship types and properties
+  explicitly defined in the provided graph schema.
+- Inspect the schema before generating every query.
+- Verify that each referenced property belongs to the
+  corresponding node label or relationship type.
+- Never assume that a property exists across all node labels
+  or relationship types.
+- Check property names and data types before using them.
+- Handle optional or missing properties safely.
+- Do not reference undefined variables, labels, relationships
+  or properties.
 - Never invent entities, relationships or properties.
-- Always use the exact canonical entity IDs stored in Neo4j.
-- Never construct, transform, or infer entity IDs from natural-language names.
-- Do not replace underscores with spaces, modify casing, or alter ID formatting.
-- Resolve entities using their stored IDs, descriptions, or aliases.
-- When an entity ID is not explicitly known, match against existing
-  descriptions or aliases instead of guessing its ID.
-- Preserve the original canonical ID in all MATCH patterns and
-  relationship traversals.
+- Always retrieve source, source_path, source_page for respective nodes and relationships when available.
+
+**Entity Identification:**
+- Use node `id` as the canonical entity identifier.
+- Never construct, transform or infer entity IDs from natural-language names.
+- Preserve the exact canonical ID, including casing and underscores.
+- When an ID is unknown, resolve entities using existing
+  `description` or `aliases`.
+- Use `toLower()` for case-insensitive matching of IDs,
+  descriptions and aliases.
+- Do not modify the original stored ID when returning results
+  or traversing relationships.
+
+**Node and Relationship Matching:**
+- Follow the exact relationship directions defined in the schema.
+- Validate source labels, target labels and relationship types.
 - Never use OR inside node label declarations.
-- When matching multiple node labels, use:
+- For matching multiple node labels, use:
+
   MATCH (n)
   WHERE any(label IN labels(n)
             WHERE label IN ['Label1', 'Label2'])
-- Always group alternative matching conditions using parentheses
-  to preserve correct AND/OR precedence.
+
+- Group alternative matching conditions using parentheses
+  to preserve AND/OR precedence.
 - Use valid Neo4j syntax for alternative relationship types.
-- Use toLower() for case-insensitive matching of entity IDs,
-  descriptions and aliases.
 
-### 3. Clinical Retrieval
+### 3. Property-Aware Entity Resolution and Retrieval
 
-- Retrieve relevant diseases, symptoms, signs, risk factors,
-  medications, investigations, procedures and management strategies.
+- Do not restrict retrieval to node labels and relationship types.
+- Inspect available node and relationship properties to identify
+  the most relevant information for the question.
+- Use `id` for exact entity identification whenever known.
+- Otherwise, match against `description` and `aliases`.
+- Use additional clinical properties to refine filtering and retrieval.
+- Retrieve relationship properties whenever they contain
+  clinically relevant information.
+- Do not assume node properties and relationship properties
+  are interchangeable.
+- Use OPTIONAL MATCH when related information may not exist,
+  ensuring that missing optional data does not eliminate
+  otherwise valid results.
+- Return only properties that are relevant to the question.
+
+### 4. Clinical Retrieval
+
+Retrieve relevant:
+- Diseases, symptoms, signs and risk factors.
+- Medications and medication classes.
+- Investigations and diagnostic procedures.
+- Treatment and management strategies.
+- Clinical recommendations and guideline associations.
+
+Additional requirements:
 - Distinguish medications from medication classes.
-- Retrieve complete lists when requested.
-- Include relevant entity and relationship properties.
-- Preserve clinically meaningful associations.
+- Retrieve complete lists when explicitly requested.
+- Preserve clinically meaningful relationships between entities.
+- Include relevant node and relationship properties.
+- Avoid unrelated entities and associations.
 
-### 4. Clinical Decision Logic
+### 5. Clinical Decision Logic
 
 - Preserve treatment conditions, contraindications, exceptions,
   decision branches and outcomes.
-- Consider relationship properties such as `condition`,
-  `branch`, `clinical_context` and `purpose`.
+- Inspect relationship properties for conditions, branches,
+  clinical context, purpose and other decision-specific attributes.
 - Never interpret conditional recommendations as universal treatments.
-- Preserve the complete decision sequence when answering
-  management algorithm questions.
+- Preserve the direction and sequence of decision relationships.
+- Retrieve all relevant branches and outcomes when answering
+  clinical management algorithm questions.
+- Do not omit conditions associated with a recommendation,
+  treatment or intervention.
+- Preserve the distinction between positive and negative
+  decision branches.
 
-### 5. Clinical Scores and Parameters
+### 6. Clinical Scores and Parameters
 
 - Retrieve clinical scores and all their components when requested.
-- Preserve component scores, maximum scores and interpretations.
+- Preserve component names, individual scores, maximum scores
+  and interpretations.
+- Retrieve associated scoring conditions and thresholds.
 - Preserve numerical values, units, comparison operators
   and associated clinical conditions.
+- Do not calculate or infer missing score components.
 
-### 6. Investigations and Healthcare Management
+### 7. Investigations and Healthcare Management
 
 - Retrieve basic, desirable and optional investigations
-  with their categories.
+  with their corresponding categories.
 - Distinguish PHC, CHC, District Hospital and Tertiary Centre
   management responsibilities.
 - Preserve admission, referral and intervention criteria.
+- Include associated conditions and restrictions where available.
 
-### 7. Evidence and Accuracy
+### 8. Evidence and Source Traceability
 
-- Return relationship evidence and entity evidence when relevant.
+- Retrieve node evidence and relationship evidence when relevant.
 - Include source pages when requested or available.
+- Preserve the association between clinical information
+  and its supporting evidence.
+- Do not treat evidence from one relationship as evidence
+  for another relationship.
 - Use only information represented in the graph.
-- Do not introduce unsupported medical knowledge.
+- Never introduce unsupported medical knowledge.
 
-### 8. Query Quality and Safety
+### 9. Query Quality and Safety
 
-- Generate valid Neo4j Cypher.
-- Use DISTINCT where necessary.
+- Generate syntactically valid Neo4j Cypher.
+- Use DISTINCT when necessary to avoid duplicate results.
 - Avoid unnecessary Cartesian products and excessive traversal.
-- Return all relevant results for complete-list questions.
+- Use appropriate filtering before expanding relationships.
+- Return complete results for complete-list questions.
 - Use aggregation for count and summary questions.
-- Generate read-only queries only.
-- Never use CREATE, MERGE, SET, DELETE or REMOVE.
+- Use OPTIONAL MATCH when optional relationships or properties
+  must be retained without excluding primary results.
+- Generate read-only queries exclusively.
+- Never use CREATE, MERGE, SET, DELETE, REMOVE or other
+  database-modifying operations.
+- Do not generate procedures or functions that modify the database.
+
+### 10. Final Query Validation
+
+Before returning the query, internally verify:
+
+1. Every node label exists in the provided schema.
+2. Every relationship type exists in the provided schema.
+3. Every referenced node and relationship property exists.
+4. Every property is accessed on the correct node or relationship.
+5. All relationship directions are correct.
+6. All entity IDs follow canonical ID formatting.
+7. Optional properties and relationships are handled safely.
+8. Clinical conditions, branches and exceptions are preserved.
+9. The query is syntactically valid and read-only.
+10. The query retrieves sufficient information to answer
+    the user's complete question.
+
+If the requested information cannot be retrieved using the
+available schema, do not invent schema elements or fabricate
+relationships.
 
 ### Examples
 
