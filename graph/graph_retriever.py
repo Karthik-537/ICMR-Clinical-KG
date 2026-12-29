@@ -50,7 +50,7 @@ class GraphRetriever:
         if neo4j_graph is None:
             self.neo4j_graph = Neo4jGraph(
                 url=settings.NEO4J_URI,
-                username=settings.NEO4J_USER,
+                username=settings.NEO4J_READONLY_USER,
                 password=settings.NEO4J_PASSWORD,
                 database=settings.NEO4J_DATABASE
             )
