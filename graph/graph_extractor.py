@@ -239,10 +239,16 @@ class GraphExtractor:
         graph_documents = []
         for document in documents:
             document_text = document.page_content
-            result = self.extraction_chain.invoke({
-                "document": document_text
-            })
 
+            from pydantic import ValidationError
+            try:
+                result = self.extraction_chain.invoke({
+                    "document": document_text
+                })
+                validated_result = ExtractionResult.model_validate(result)
+            except ValidationError as e:
+                logger.error(f"Validation error for document {document.metadata.get('source', '')}: {e}")
+                continue
             nodes = [
                 Node(
                     id=entity.id,
@@ -257,7 +263,7 @@ class GraphExtractor:
                         "source_page": document.metadata.get("page_number", "")
                     }
                 )
-                for entity in result.entities
+                for entity in validated_result.entities
             ]
 
             node_lookup = {node.id: node for node in nodes}
@@ -273,7 +279,7 @@ class GraphExtractor:
                         "source_page": rel.source_page
                     }
                 )
-                for rel in result.relationships
+                for rel in validated_result.relationships
                 if rel.source in node_lookup and rel.target in node_lookup
             ]
 
